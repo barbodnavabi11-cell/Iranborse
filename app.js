@@ -9,10 +9,10 @@ let marketLoaded=false;
 const $=s=>document.querySelector(s);let query="";
 async function loadMarket(){
  try {
-  const r=await fetch("https://raw.githubusercontent.com/alitamizi/tse-data/main/data/all.md",{cache:"no-store"});
+  const urls=["https://cdn.jsdelivr.net/gh/alitamizi/tse-data@main/data/all.md","https://raw.githubusercontent.com/alitamizi/tse-data/main/data/all.md"];\n  let r; for(const url of urls){try{r=await fetch(url,{cache:"no-store"});if(r.ok)break;}catch(e){}}
   if(!r.ok) throw new Error("source unavailable");
   const md=await r.text();
-  const parsed=md.split("\n").filter(line=>/^\|\s*\[[^\]]+\]\(/.test(line)).map(line=>{
+  const parsed=md.split(/\r?\n/).filter(line=>/^\s*\|\s*\[[^\]]+\]\(/.test(line)).map(line=>{
    const c=line.split("|").map(v=>v.trim());
    const m=(c[1].match(/^\[([^\]]+)\]/)||[])[1];
    const p=Number((c[4]||"").replace(/,/g,""));
@@ -27,7 +27,7 @@ async function loadMarket(){
   render();
  } catch(e) {
   $("#marketState").textContent="عدم دسترسی به منبع بازار";
-  $("#dataNote").textContent="اتصال به فهرست بازار برقرار نشد؛ فعلاً ۵ نماد نمونه نمایش داده می‌شود.";
+  $("#dataNote").textContent="فهرست بازار بارگذاری نشد. اتصال اینترنت یا دسترسی به منبع داده را بررسی کن و دوباره «بروزرسانی» را بزن.";
  }
 }
 function showDetail(ticker){
@@ -52,4 +52,4 @@ function showDetail(ticker){
 window.showDetail=showDetail;
 function render(){const rows=sample.filter(x=>(x.ticker+" "+x.name).includes(query));$("#symbolsBody").innerHTML=rows.map(x=>`<tr class="symbol-row" tabindex="0" role="button" data-ticker="${x.ticker}" onclick="window.showDetail(this.dataset.ticker)" aria-label="جزئیات ${x.ticker}"><td><button type="button" class="detail-trigger" onclick="window.showDetail('${x.ticker}')" aria-label="نمایش جزئیات ${x.ticker}"><span class="ticker">${x.ticker}</span><br><small>${x.name}</small><span class="detail-hint">مشاهده جزئیات ←</span></button></td><td>${x.price}</td><td class="${x.change>=0?"positive":"negative"}">${x.change>0?"+":""}${x.change.toLocaleString("fa-IR")}٪</td><td>${x.type||"نمونه"}</td><td>${marketLoaded?"دریافت‌شده":"نمونه"}</td></tr>`).join("")||'<tr><td colspan="5">نمادی پیدا نشد.</td></tr>';$("#symbolCount").textContent=sample.length.toLocaleString("fa-IR");$("#bestScore").textContent=(marketLoaded?"دریافت شد":"—");$("#updatedAt").textContent=new Date().toLocaleTimeString("fa-IR",{hour:"2-digit",minute:"2-digit"});}
 $("#symbolsBody").addEventListener("click",e=>{const row=e.target.closest("[data-ticker]");if(row)showDetail(row.dataset.ticker)});$("#symbolsBody").addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){const row=e.target.closest("[data-ticker]");if(row){e.preventDefault();showDetail(row.dataset.ticker)}}});
-$("#searchInput").addEventListener("input",e=>{query=e.target.value.trim();render()});$("#refreshBtn").addEventListener("click",()=>{if(marketLoaded)loadMarket();else render()});$("#themeBtn").addEventListener("click",()=>document.body.classList.toggle("light"));$("#closeDetail").addEventListener("click",()=>$("#detailPanel").hidden=true);render();loadMarket();if("serviceWorker"in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));}
+$("#searchInput").addEventListener("input",e=>{query=e.target.value.trim();render()});$("#refreshBtn").addEventListener("click",()=>loadMarket());$("#themeBtn").addEventListener("click",()=>document.body.classList.toggle("light"));$("#closeDetail").addEventListener("click",()=>$("#detailPanel").hidden=true);render();loadMarket();if("serviceWorker"in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));}
