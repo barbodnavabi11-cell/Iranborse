@@ -2,6 +2,8 @@ name: Deploy Iran Smart Trader to GitHub Pages
 on:
   push:
     branches: [main]
+  schedule:
+    - cron: "*/5 * * * *"
   workflow_dispatch:
 permissions:
   contents: read
@@ -16,6 +18,33 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      - name: Fetch latest market data
+        run: |
+          curl -fsSL "https://raw.githubusercontent.com/alitamizi/tse-data/main/data/all.md" -o /tmp/all.md
+          node <<'NODE'
+          const fs = require('fs');
+          const md = fs.readFileSync('/tmp/all.md','utf8');
+          const fetchedAt = (md.match(/زمان دریافت از بورس \(UTC\): `([^\`]+)`/) || [])[1] || null;
+          const items = [];
+          const num = s => Number(String(s||'').replace(/,/g,'').trim());
+          for (const line of md.split(/\r?\n/)) {
+            if (!/^\s*\|\s*\[[^\]]+\]\(/.test(line)) continue;
+            const c = line.split('|').map(v=>v.trim());
+            const ticker = (c[1].match(/^\[([^\]]+)\]/)||[])[1];
+            if (!ticker || c[2] !== 'سهم') continue;
+            const price = num(c[4]);
+            const change = num(c[5]);
+            const valueText = c[7] || '';
+            const value = num(valueText);
+            if (!Number.isFinite(price) || !Number.isFinite(value) || value <= 0) continue;
+            items.push({ticker,name:ticker,price,change:Number.isFinite(change)?change:0,sector:c[3]||'',type:c[2],value,valueText});
+          }
+          items.sort((a,b)=>b.value-a.value);
+          if (items.length < 50) throw new Error('Not enough stock rows: '+items.length);
+          const output = {fetchedAt,count:items.length,items:items.slice(0,100)};
+          fs.writeFileSync('market.json',JSON.stringify(output));
+          console.log('Prepared top 100 stocks from '+items.length+'; fetchedAt='+fetchedAt);
+          NODE
       - name: Configure Pages
         uses: actions/configure-pages@v5
         with:
