@@ -54,7 +54,7 @@ function fundamentalHtml(x){
  let scoreText=f.specialist?"نیازمند مدل تخصصی صنعت":f.score===null?"داده کافی نیست":fa(f.score)+" از ۱۰۰";
  let note=f.specialist?"برای بانک، بیمه و سرمایه‌گذاری باید مدل و نسبت‌های تخصصی همان صنعت اعمال شود.":f.score===null?"برای امتیاز معتبر حداقل سه شاخص قابل محاسبه لازم است؛ داده ناقص به‌جای امتیازسازی نمایش داده می‌شود.":"امتیاز اولیه بر اساس سودآوری، نقدینگی، اهرم مالی، جریان نقد عملیاتی و نسبت حقوق مالکانه محاسبه شده است؛ هنوز جایگزین تحلیل کامل چنددوره‌ای و مقایسه صنعتی نیست.";
  const reports=reportList(f.data);
- return "<section class='fundamental-card'><div class='fundamental-heading'><h3>تحلیل بنیادی بر پایه گزارش کدال</h3><div><span>امتیاز بنیادی اولیه</span><strong>"+scoreText+"</strong></div></div><p class='note'>پوشش داده: "+fa(f.known)+" از ۸ قلم اصلی · اجزای امتیاز: "+fa(f.coverage)+" شاخص</p><p>"+note+"</p><h4>اقلام استخراج‌شده از صورت مالی (واحد مطابق فایل کدال)</h4><div class='table-wrap'><table><thead><tr><th>شاخص</th><th>آخرین مقدار استخراج‌شده</th></tr></thead><tbody>"+rows+"</tbody></table></div><h4>نسبت‌های محاسبه‌شده</h4><div class='table-wrap'><table><tbody>"+ratioRows+"</tbody></table></div><h4>گزارش‌ها و اطلاعیه‌های کدال</h4>"+reports+"<p class='note'>مقادیر از فایل Excel اطلاعیه‌های کدال استخراج شده‌اند. قبل از استفاده سرمایه‌گذاری، واحد، دوره مالی، تلفیقی یا اصلی بودن گزارش و اصلاحیه‌ها باید کنترل شوند. شاخص‌های فاقد داده عمداً محاسبه نشده‌اند.</p></section>";
+ return "<section class='fundamental-card'><div class='fundamental-heading'><h3>تحلیل بنیادی بر پایه گزارش کدال</h3><div><span>امتیاز بنیادی اولیه</span><strong>"+scoreText+"</strong></div></div><p class='note'>پوشش داده: "+fa(f.known)+" از ۸ قلم اصلی · اجزای امتیاز: "+fa(f.coverage)+" شاخص</p><p>"+note+"</p><h4>اقلام استخراج‌شده از صورت مالی (واحد مطابق فایل کدال)</h4><div class='table-wrap'><table><thead><tr><th>شاخص</th><th>آخرین مقدار استخراج‌شده</th></tr></thead><tbody>"+rows+"</tbody></table></div><h4>نسبت‌های محاسبه‌شده</h4><div class='table-wrap'><table><tbody>"+ratioRows+"</tbody></table></div><h4>گزارش‌ها و اطلاعیه‌های کدال</h4>"+reports+"<p class='note'>مقادیر از فایل بارگذاری‌شده کدال استخراج شده‌اند. قبل از استفاده سرمایه‌گذاری، واحد، دوره مالی، تلفیقی یا اصلی بودن گزارش و اصلاحیه‌ها باید کنترل شوند. شاخص‌های فاقد داده عمداً محاسبه نشده‌اند.</p></section>";
 }
 async function loadMarket(){
  $("#marketState").textContent="در حال دریافت فهرست بازار…";
@@ -110,6 +110,8 @@ const fundamentalsSlot=document.createElement("div");fundamentalsSlot.id="detail
 
 function normalizeDigits(s){return String(s).replace(/[۰-۹]/g,d=>"۰۱۲۳۴۵۶۷۸۹".indexOf(d)).replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[٬،]/g,",").replace(/−/g,"-")}
 const metricPatterns={
+ current_assets:/جمع\\s*دارایی\\s*های\\s*جاری|دارایی\\s*های\\s*جاری/i,
+ current_liabilities:/بدهی\\s*های\\s*جاری/i,
  revenue:/درآمد\s*(عملیاتی|های\s*عملیاتی)|فروش\s*داخلی|درآمد\s*ارائه\s*خدمات|درآمد\s*های\s*عملیاتی/i,
  cost:/بهای\s*تمام\s*شده|هزینه\s*های?\s*عملیاتی/i,
  gross_profit:/سود\s*ناخالص/i,operating_profit:/سود\s*عملیاتی/i,net_profit:/سود\s*(خالص|زیان\s*خالص)|سود\s*\(زیان\)\s*خالص/i,
