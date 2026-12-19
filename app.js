@@ -5,24 +5,25 @@ let sample=[
 {ticker:"وبملت",name:"بانک ملت",price:"۲٬۷۴۰",change:1.2,score:73,sector:"بانک‌ها · خدمات مالی",about:"بانک تجاری؛ بررسی عملکرد آن به کیفیت دارایی‌ها، درآمد مشاع و غیرمشاع، هزینه پول، کفایت سرمایه و مطالبات غیرجاری نیاز دارد.",why:["امتیاز نمونه در محدوده نسبتاً قوی است.","در مدل نمایشی، روند و قدرت نسبی وضعیت بهتری نشان می‌دهند.","برای قضاوت بنیادی، کیفیت تسهیلات و ترکیب درآمدها ضروری است."],strengths:["تنوع خدمات بانکی و درآمدی","قابلیت تحلیل با صورت‌های مالی و نسبت‌های بانکی"],risks:["مطالبات غیرجاری و ریسک اعتباری","تغییر نرخ سود و مقررات بانکی"],metrics:[["امتیاز روند","۲۳ از ۳۰"],["قدرت نسبی","۱۹ از ۲۵"],["ریسک و نوسان","۱۵ از ۲۰"],["عامل بنیادی","۱۶ از ۲۵"]]},
 {ticker:"خودرو",name:"ایران خودرو",price:"۳٬۱۵۰",change:-1.4,score:48,sector:"خودرو و قطعات · خودروسازی",about:"خودروساز بزرگ داخلی؛ تحلیل آن به تیراژ و ترکیب تولید، قیمت‌گذاری، بهای تمام‌شده، زیان انباشته و وضعیت نقدینگی وابسته است.",why:["امتیاز نمونه پایین‌تر از سایر نمادهای این فهرست است.","در مدل نمایشی، روند ضعیف‌تر و ریسک بالاتر امتیاز را محدود کرده‌اند.","این امتیاز به معنی توصیه فروش نیست و داده واقعی شرکت را منعکس نمی‌کند."],strengths:["برخورداری از شبکه تولید و بازار داخلی گسترده"],risks:["ریسک قیمت‌گذاری و ساختار هزینه","بدهی، نقدینگی و زیان انباشته"],metrics:[["امتیاز روند","۱۲ از ۳۰"],["قدرت نسبی","۱۱ از ۲۵"],["ریسک و نوسان","۱۰ از ۲۰"],["عامل بنیادی","۱۵ از ۲۵"]]}
 ];
-let marketLoaded=false;
+let marketLoaded=false;let marketFetchedAt=null;
 const $=s=>document.querySelector(s);let query="";
 async function loadMarket(){
- $("#marketState").textContent="در حال دریافت فهرست کامل بازار…";
+ $("#marketState").textContent="در حال دریافت ۱۰۰ سهم برتر بازار…";
  try {
-  const response=await fetch("./market.json?v=1",{cache:"no-store"});
+  const response=await fetch("./market.json?v="+Date.now(),{cache:"no-store"});
   if(!response.ok) throw new Error("market data unavailable");
   const data=await response.json();
-  if(!Array.isArray(data)||data.length<50) throw new Error("incomplete market data");
-  sample=data.map(x=>({...x,price:Number(x.price).toLocaleString("fa-IR")}));
+  if(!data||!Array.isArray(data.items)||data.items.length<50) throw new Error("incomplete market data");
+  sample=data.items.slice(0,100).map((x,i)=>({...x,rank:i+1,price:Number(x.price).toLocaleString("fa-IR"),change:Number(x.change)||0,valueText:x.valueText||"—",score:null}));
+  marketFetchedAt=data.fetchedAt||null;
   marketLoaded=true;
-  $("#marketState").textContent="فهرست بازار · "+sample.length.toLocaleString("fa-IR")+" نماد";
-  $("#dataNote").textContent="فهرست کامل نمادها و قیمت پایانی از فایل داده بازار دریافت شده است. قیمت‌ها ممکن است با تابلو لحظه‌ای اختلاف داشته باشند؛ امتیاز تحلیلی هنوز محاسبه نمی‌شود.";
+  $("#marketState").textContent="۱۰۰ سهم برتر بر اساس ارزش معاملات";
+  $("#dataNote").textContent="رتبه‌بندی بر اساس ارزش معاملات سهام عادی است؛ داده از منبع بازار دریافت می‌شود. زمان دریافت از بورس: "+(marketFetchedAt?new Date(marketFetchedAt).toLocaleString("fa-IR"):"نامشخص")+" · تأخیر منبع و زمان انتشار را در نظر بگیر.";
   render();
  } catch(e) {
   marketLoaded=false;
-  $("#marketState").textContent="دریافت فهرست بازار ناموفق بود";
-  $("#dataNote").textContent="فایل فهرست بازار بارگذاری نشد. صفحه را دوباره بارگذاری کن.";
+  $("#marketState").textContent="دریافت اطلاعات بازار ناموفق بود";
+  $("#dataNote").textContent="فایل داده بازار در دسترس نیست. پس از اجرای به‌روزرسانی خودکار دوباره تلاش کن.";
  }
 }
 function showDetail(ticker){
@@ -45,6 +46,6 @@ function showDetail(ticker){
  $("#detailPanel").hidden=false; $("#detailPanel").scrollIntoView({behavior:"smooth",block:"start"});
 }
 window.showDetail=showDetail;
-function render(){const rows=sample.filter(x=>(x.ticker+" "+x.name).includes(query));$("#symbolsBody").innerHTML=rows.map(x=>`<tr class="symbol-row" tabindex="0" role="button" data-ticker="${x.ticker}" onclick="window.showDetail(this.dataset.ticker)" aria-label="جزئیات ${x.ticker}"><td><button type="button" class="detail-trigger" onclick="window.showDetail('${x.ticker}')" aria-label="نمایش جزئیات ${x.ticker}"><span class="ticker">${x.ticker}</span><br><small>${x.name}</small><span class="detail-hint">مشاهده جزئیات ←</span></button></td><td>${x.price}</td><td class="${x.change>=0?"positive":"negative"}">${x.change>0?"+":""}${x.change.toLocaleString("fa-IR")}٪</td><td>${x.type||"نمونه"}</td><td>${marketLoaded?"دریافت‌شده":"نمونه"}</td></tr>`).join("")||'<tr><td colspan="5">نمادی پیدا نشد.</td></tr>';$("#symbolCount").textContent=sample.length.toLocaleString("fa-IR");$("#bestScore").textContent=(marketLoaded?"دریافت شد":"—");$("#updatedAt").textContent=new Date().toLocaleTimeString("fa-IR",{hour:"2-digit",minute:"2-digit"});}
+function render(){const rows=sample.filter(x=>(x.ticker+" "+x.name).includes(query));$("#symbolsBody").innerHTML=rows.map(x=>`<tr class="symbol-row" tabindex="0" role="button" data-ticker="${x.ticker}" onclick="window.showDetail(this.dataset.ticker)" aria-label="جزئیات ${x.ticker}"><td class="rank">${x.rank||"—"}</td><td><button type="button" class="detail-trigger" onclick="window.showDetail('${x.ticker}')" aria-label="نمایش جزئیات ${x.ticker}"><span class="ticker">${x.ticker}</span><br><small>${x.name}</small><span class="detail-hint">مشاهده جزئیات ←</span></button></td><td>${x.valueText||"—"}</td><td>${x.price}</td><td class="${x.change>=0?"positive":"negative"}">${x.change>0?"+":""}${x.change.toLocaleString("fa-IR")}٪</td></tr>`).join("")||'<tr><td colspan="5">نمادی پیدا نشد.</td></tr>';$("#symbolCount").textContent=sample.length.toLocaleString("fa-IR");$("#bestScore").textContent=(marketLoaded?"۱۰۰ سهم برتر":"—");$("#updatedAt").textContent=marketFetchedAt?new Date(marketFetchedAt).toLocaleTimeString("fa-IR",{hour:"2-digit",minute:"2-digit"}):"—";}
 $("#symbolsBody").addEventListener("click",e=>{const row=e.target.closest("[data-ticker]");if(row)showDetail(row.dataset.ticker)});$("#symbolsBody").addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){const row=e.target.closest("[data-ticker]");if(row){e.preventDefault();showDetail(row.dataset.ticker)}}});
 $("#searchInput").addEventListener("input",e=>{query=e.target.value.trim();render()});$("#refreshBtn").addEventListener("click",()=>loadMarket());$("#themeBtn").addEventListener("click",()=>document.body.classList.toggle("light"));$("#closeDetail").addEventListener("click",()=>$("#detailPanel").hidden=true);render();loadMarket();if("serviceWorker"in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));}
