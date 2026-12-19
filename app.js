@@ -10,39 +10,19 @@ const $=s=>document.querySelector(s);let query="";
 async function loadMarket(){
  $("#marketState").textContent="در حال دریافت فهرست کامل بازار…";
  try {
-  const urls=["https://raw.githubusercontent.com/alitamizi/tse-data/main/data/all.md","https://cdn.jsdelivr.net/gh/alitamizi/tse-data@main/data/all.md"];
-  let md="", lastError=null;
-  for(const url of urls){
-   try {
-    const response=await fetch(url,{cache:"no-store"});
-    if(!response.ok) throw new Error("HTTP "+response.status);
-    md=await response.text();
-    if(md.includes("| نماد |") && md.includes("| قیمت پایانی |")) break;
-    md="";
-    throw new Error("ساختار منبع نامعتبر است");
-   } catch(e){lastError=e;}
-  }
-  if(!md) throw lastError||new Error("source unavailable");
-  const parsed=[];
-  for(const line of md.split(/\r?\n/)){
-   if(!/^\s*\|\s*\[[^\]]+\]\(/.test(line)) continue;
-   const c=line.split("|").map(v=>v.trim());
-   const m=(c[1].match(/^\[([^\]]+)\]/)||[])[1];
-   const priceText=(c[4]||"").replace(/,/g,"").trim();
-   const price=Number(priceText);
-   const change=Number((c[5]||"").replace(/,/g,"").trim());
-   if(!m||!c[2]||!Number.isFinite(price)) continue;
-   parsed.push({ticker:m,name:m,price:price.toLocaleString("fa-IR"),change:Number.isFinite(change)?change:0,score:null,sector:c[3],type:c[2]});
-  }
-  if(parsed.length<50) throw new Error("تعداد نمادهای دریافت‌شده غیرعادی است: "+parsed.length);
-  sample=parsed; marketLoaded=true;
-  $("#marketState").textContent="فهرست کامل بازار دریافت شد · "+parsed.length.toLocaleString("fa-IR")+" نماد";
-  $("#dataNote").textContent="فهرست نمادها و قیمت پایانی از منبع داده بازار دریافت شده است. این داده ممکن است با تابلو لحظه‌ای اختلاف داشته باشد؛ امتیاز تحلیلی هنوز محاسبه نمی‌شود.";
+  const response=await fetch("./market.json?v=1",{cache:"no-store"});
+  if(!response.ok) throw new Error("market data unavailable");
+  const data=await response.json();
+  if(!Array.isArray(data)||data.length<50) throw new Error("incomplete market data");
+  sample=data.map(x=>({...x,price:Number(x.price).toLocaleString("fa-IR")}));
+  marketLoaded=true;
+  $("#marketState").textContent="فهرست بازار · "+sample.length.toLocaleString("fa-IR")+" نماد";
+  $("#dataNote").textContent="فهرست کامل نمادها و قیمت پایانی از فایل داده بازار دریافت شده است. قیمت‌ها ممکن است با تابلو لحظه‌ای اختلاف داشته باشند؛ امتیاز تحلیلی هنوز محاسبه نمی‌شود.";
   render();
  } catch(e) {
   marketLoaded=false;
   $("#marketState").textContent="دریافت فهرست بازار ناموفق بود";
-  $("#dataNote").textContent="منبع فهرست نمادها در دسترس نیست یا داده ناقص است. اتصال اینترنت را بررسی کن و دوباره «بروزرسانی» را بزن.";
+  $("#dataNote").textContent="فایل فهرست بازار بارگذاری نشد. صفحه را دوباره بارگذاری کن.";
  }
 }
 function showDetail(ticker){
