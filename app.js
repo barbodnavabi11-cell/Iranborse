@@ -9,7 +9,8 @@ let marketLoaded=false;
 const $=s=>document.querySelector(s);let query="";
 async function loadMarket(){
  try {
-  const urls=["https://cdn.jsdelivr.net/gh/alitamizi/tse-data@main/data/all.md","https://raw.githubusercontent.com/alitamizi/tse-data/main/data/all.md"];\n  let r; for(const url of urls){try{r=await fetch(url,{cache:"no-store"});if(r.ok)break;}catch(e){}}
+  const urls=["https://cdn.jsdelivr.net/gh/alitamizi/tse-data@main/data/all.md","https://raw.githubusercontent.com/alitamizi/tse-data/main/data/all.md"];
+  let r; for(const url of urls){try{r=await fetch(url,{cache:"no-store"});if(r.ok)break;}catch(e){}}
   if(!r.ok) throw new Error("source unavailable");
   const md=await r.text();
   const parsed=md.split(/\r?\n/).filter(line=>/^\s*\|\s*\[[^\]]+\]\(/.test(line)).map(line=>{
