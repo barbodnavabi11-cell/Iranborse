@@ -1,4 +1,5 @@
 name: Deploy Iran Smart Trader to GitHub Pages
+# Manual validation run after rotating the Codal API credential.
 on:
   push:
     branches: [main]
