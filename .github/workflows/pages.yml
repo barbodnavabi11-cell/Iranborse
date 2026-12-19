@@ -78,6 +78,8 @@ jobs:
                   else:
                       batch = []
                   records.extend(batch)
+              except urllib.error.HTTPError as exc:
+                  errors.append("category %s: HTTP %s" % (category, exc.code))
               except Exception as exc:
                   errors.append("category %s: %s" % (category, type(exc).__name__))
               time.sleep(1)
