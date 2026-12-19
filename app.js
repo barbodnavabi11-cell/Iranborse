@@ -164,7 +164,7 @@ async function handleCodalUpload(file){
   $("#detailScore").textContent=calcFundamental(sample.find(x=>x.ticker===selectedTicker)).score===null?"—":fa(calcFundamental(sample.find(x=>x.ticker===selectedTicker)).score)+" از ۱۰۰";
  }catch(err){status.textContent="پردازش انجام نشد: "+err.message}
 }
-$("#openCodalBtn").addEventListener("click",()=>{if(!selectedTicker)return;const url="https://www.codal.ir/ReportList.aspx?search&Symbol="+encodeURIComponent(selectedTicker);window.open(url,"_blank","noopener")});
+$("#openCodalBtn").addEventListener("click",()=>{const ticker=selectedTicker||$("#detailTitle")?.textContent?.split("·")[0]?.trim();if(!ticker){$("#uploadStatus").textContent="اول یک نماد را از فهرست انتخاب کن.";return;}const url="https://www.codal.ir/ReportList.aspx?search&Symbol="+encodeURIComponent(ticker);$("#uploadStatus").textContent="در حال باز کردن جست‌وجوی کدال برای نماد "+ticker+"…";window.location.href=url;});
 $("#codalFile").addEventListener("change",e=>{handleCodalUpload(e.target.files?.[0]);e.target.value=""});
 
 render();loadMarket().then(loadFundamentals);
