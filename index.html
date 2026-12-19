@@ -11,29 +11,21 @@
   <title>ایران اسمارت تریدر</title>
 </head>
 <body>
-  <header class="topbar">
-    <div><div class="eyebrow">IRAN SMART TRADER</div><h1>ایران اسمارت تریدر</h1></div>
-    <button id="themeBtn" class="icon-btn" aria-label="تغییر پوسته">◐</button>
-  </header>
+  <header class="topbar"><div><div class="eyebrow">IRAN SMART TRADER</div><h1>ایران اسمارت تریدر</h1></div><button id="themeBtn" class="icon-btn" aria-label="تغییر پوسته">◐</button></header>
   <main>
-    <section class="hero">
-      <div><span class="pill">نسخه آزمایشی</span><h2>نبض بازار، یک‌جا</h2><p>پایش نمادها و مشاهده امتیازهای تحلیلی در یک داشبورد سبک.</p></div>
-      <div class="market-state"><span class="dot"></span><span id="marketState">داده نمونه محلی</span></div>
+    <section class="hero"><div><span class="pill">نسخه آزمایشی</span><h2>نبض بازار، یک‌جا</h2><p>روی هر نماد بزن تا معرفی شرکت، عوامل امتیاز، نقاط قوت و ریسک‌ها را ببینی.</p></div><div class="market-state"><span class="dot"></span><span id="marketState">داده نمونه محلی</span></div></section>
+    <section class="stats"><article><span>نمادهای فهرست</span><strong id="symbolCount">۰</strong></article><article><span>بهترین امتیاز</span><strong id="bestScore">—</strong></article><article><span>آخرین بروزرسانی</span><strong id="updatedAt">—</strong></article></section>
+    <section class="panel"><div class="section-head"><div><h2>دیده‌بان نمادها</h2><p>برای مشاهده تحلیل آموزشی، ردیف هر نماد را لمس کن.</p></div><button id="refreshBtn" class="secondary">بروزرسانی</button></div><label class="search"><span>⌕</span><input id="searchInput" type="search" placeholder="جست‌وجوی نماد یا نام شرکت"></label><div class="table-wrap"><table><thead><tr><th>نماد</th><th>قیمت نمونه</th><th>تغییر</th><th>امتیاز</th><th>وضعیت</th></tr></thead><tbody id="symbolsBody"></tbody></table></div><p class="note" id="dataNote">قیمت‌ها و امتیازها نمایشی‌اند و داده واقعی بازار یا سیگنال معاملاتی نیستند.</p></section>
+    <section class="panel detail-panel" id="detailPanel" hidden>
+      <div class="section-head"><div><span class="eyebrow">SYMBOL INSIGHT</span><h2 id="detailTitle">جزئیات نماد</h2><p id="detailSector"></p></div><button id="closeDetail" class="secondary">بستن</button></div>
+      <div class="detail-score"><span>امتیاز کل نمایشی</span><strong id="detailScore"></strong></div>
+      <h3>معرفی شرکت</h3><p id="detailAbout"></p>
+      <h3>چرا این امتیاز را گرفته؟</h3><ul id="detailWhy"></ul>
+      <h3>اجزای امتیاز نمونه</h3><div id="detailMetrics" class="metrics"></div>
+      <div class="detail-columns"><div><h3>نقاط قوت قابل بررسی</h3><ul id="detailStrengths"></ul></div><div><h3>ریسک‌های مهم</h3><ul id="detailRisks"></ul></div></div>
+      <p class="note">توضیحات و اجزای امتیاز در این نسخه آموزشی و نمونه هستند؛ به داده زنده، صورت‌های مالی تازه یا تحلیل قطعی متصل نیستند.</p>
     </section>
-    <section class="stats">
-      <article><span>نمادهای فهرست</span><strong id="symbolCount">۰</strong></article>
-      <article><span>بهترین امتیاز</span><strong id="bestScore">—</strong></article>
-      <article><span>آخرین بروزرسانی</span><strong id="updatedAt">—</strong></article>
-    </section>
-    <section class="panel">
-      <div class="section-head"><div><h2>دیده‌بان نمادها</h2><p>جست‌وجو و مرتب‌سازی بر اساس امتیاز</p></div><button id="refreshBtn" class="secondary">بروزرسانی</button></div>
-      <label class="search"><span>⌕</span><input id="searchInput" type="search" placeholder="جست‌وجوی نماد یا نام شرکت"></label>
-      <div class="table-wrap"><table><thead><tr><th>نماد</th><th>قیمت نمونه</th><th>تغییر</th><th>امتیاز</th><th>وضعیت</th></tr></thead><tbody id="symbolsBody"></tbody></table></div>
-      <p class="note" id="dataNote">این اعداد صرفاً داده نمایشی هستند و قیمت یا سیگنال معاملاتی واقعی نیستند.</p>
-    </section>
-    <section class="panel info"><h2>راهنمای استفاده</h2><p>برای نصب، سایت را در Chrome اندروید باز کن و از منوی مرورگر «Install app» یا «افزودن به صفحه اصلی» را انتخاب کن. پس از اولین بارگذاری، پوسته و فایل‌های اصلی برای استفاده آفلاین ذخیره می‌شوند.</p></section>
+    <section class="panel info"><h2>راهنمای استفاده</h2><p>برای نصب، سایت را در Chrome اندروید باز کن و از منوی مرورگر «Install app» یا «افزودن به صفحه اصلی» را انتخاب کن.</p></section>
   </main>
-  <footer>Iran Smart Trader · ابزار کمکی تحلیل، نه توصیه سرمایه‌گذاری</footer>
-  <script src="./app.js"></script>
-</body>
-</html>
+  <footer>Iran Smart Trader · ابزار کمکی تحلیل، نه توصیه سرمایه‌گذاری</footer><script src="./app.js"></script>
+</body></html>
