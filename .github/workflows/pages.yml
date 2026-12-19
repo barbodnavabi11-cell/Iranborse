@@ -95,6 +95,8 @@ jobs:
           out = {"generatedAt":datetime.now(timezone.utc).isoformat(),"source":"BrsApi Codal v2","items":list(items.values()),"announcementCount":len(records),"errors":errors}
           Path("fundamentals.json").write_text(json.dumps(out,ensure_ascii=False),encoding="utf-8")
           print("Codal announcements received:",len(records),"tickers:",len(items),"errors:",len(errors))
+          for error in errors:
+              print("Codal API status:", error)
           PY
       - name: Create empty fundamentals file when Codal is not configured
         if: env.BRS_API_KEY == ''
