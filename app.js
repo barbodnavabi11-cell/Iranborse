@@ -1,6 +1,9 @@
 let sample=[];
 let marketFetchedAt=null;
 let fundamentalsByTicker={};
+let selectedTicker=null;
+const LOCAL_KEY="ist-codal-upload-v1";
+try{fundamentalsByTicker={...fundamentalsByTicker,...JSON.parse(localStorage.getItem(LOCAL_KEY)||"{}")}}catch(e){}
 let marketLoaded=false;
 let query="";
 const $=s=>document.querySelector(s);
@@ -77,6 +80,7 @@ async function loadFundamentals(){
  }catch(e){$("#dataNote").textContent="اطلاعات بازار فعال است؛ داده کدال هنوز دریافت نشده یا اجرای روزانه آن انجام نشده است."}
 }
 function showDetail(ticker){
+ selectedTicker=ticker;
  const x=sample.find(v=>v.ticker===ticker);if(!x)return;
  $("#detailTitle").textContent=x.ticker+" · "+(x.name||x.ticker);
  $("#detailSector").textContent=(x.sector||"")+(x.type?" · "+x.type:"");
@@ -86,6 +90,7 @@ function showDetail(ticker){
  $("#detailStrengths").innerHTML="";$("#detailRisks").innerHTML="";
  $("#detailMetrics").innerHTML="";
  $("#detailFundamentals").innerHTML=fundamentalHtml(x);
+ $("#uploadStatus").textContent=fundamentalsByTicker[ticker]?.uploadedAt?"آخرین فایل بارگذاری‌شده: "+new Date(fundamentalsByTicker[ticker].uploadedAt).toLocaleString("fa-IR")+" · "+(fundamentalsByTicker[ticker].sourceFile||"گزارش محلی"):"فایلی برای این نماد بارگذاری نشده است.";
  $("#detailPanel").hidden=false;$("#detailPanel").scrollIntoView({behavior:"smooth",block:"start"});
 }
 window.showDetail=showDetail;
@@ -102,5 +107,63 @@ $("#refreshBtn").addEventListener("click",()=>loadMarket());
 $("#themeBtn").addEventListener("click",()=>document.body.classList.toggle("light"));
 $("#closeDetail").addEventListener("click",()=>$("#detailPanel").hidden=true);
 const fundamentalsSlot=document.createElement("div");fundamentalsSlot.id="detailFundamentals";$("#detailPanel").insertBefore(fundamentalsSlot,$("#detailPanel").querySelector(".note"));
+
+function normalizeDigits(s){return String(s).replace(/[۰-۹]/g,d=>"۰۱۲۳۴۵۶۷۸۹".indexOf(d)).replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[٬،]/g,",").replace(/−/g,"-")}
+const metricPatterns={
+ revenue:/درآمد\s*(عملیاتی|های\s*عملیاتی)|فروش\s*داخلی|درآمد\s*ارائه\s*خدمات|درآمد\s*های\s*عملیاتی/i,
+ cost:/بهای\s*تمام\s*شده|هزینه\s*های?\s*عملیاتی/i,
+ gross_profit:/سود\s*ناخالص/i,operating_profit:/سود\s*عملیاتی/i,net_profit:/سود\s*(خالص|زیان\s*خالص)|سود\s*\(زیان\)\s*خالص/i,
+ assets:/جمع\s*دارایی|مجموع\s*دارایی/i,current_assets:/جمع\s*دارایی\s*های\s*جاری|دارایی\s*های\s*جاری/i,
+ liabilities:/جمع\s*بدهی|مجموع\s*بدهی/i,current_liabilities:/بدهی\s*های\s*جاری/i,
+ equity:/حقوق\s*مالکانه|جمع\s*حقوق\s*صاحبان\s*سهام/i,operating_cashflow:/جریان\s*خالص\s*ورودی\s*\(خروجی\)\s*نقد|جریان\s*نقد\s*عملیاتی|خالص\s*وجه\s*نقد\s*حاصل\s*از\s*فعالیت\s*های\s*عملیاتی/i
+};
+function numericCells(row){
+ const vals=[];
+ for(const cell of row){if(cell===null||cell===undefined)continue;const s=normalizeDigits(String(cell)).trim();if(typeof cell==="number"&&Number.isFinite(cell)){vals.push(cell);continue}
+  const cleaned=s.replace(/,/g,"").replace(/\s/g,"");if(/^-?\d+(?:\.\d+)?$/.test(cleaned)){const n=Number(cleaned);if(Number.isFinite(n))vals.push(n)}
+ }
+ return vals;
+}
+function extractMetrics(rows){
+ const out={};const seen={};
+ for(const row of rows){const cells=Array.isArray(row)?row:[row];const label=cells.map(x=>String(x??"")).join(" ");const nums=numericCells(cells);if(!nums.length)continue;
+  for(const [key,re] of Object.entries(metricPatterns)){if(!seen[key]&&re.test(label)){out[key]={values:[nums[nums.length-1]]};seen[key]=true}}
+ }
+ return out;
+}
+function loadScript(src){return new Promise((resolve,reject)=>{const s=document.createElement("script");s.src=src;s.onload=resolve;s.onerror=()=>reject(Error("بارگذاری ابزار پردازش فایل ناموفق بود"));document.head.appendChild(s)})}
+async function readUploadedFile(file){
+ const ext=file.name.toLowerCase().split(".").pop();let rows=[];
+ if(ext==="csv"){
+  const raw=await file.text();rows=raw.split(/\r?\n/).filter(Boolean).map(line=>line.split(/[;,\t]/));
+ }else if(ext==="xlsx"||ext==="xls"){
+  if(!window.XLSX)await loadScript("https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js");
+  const wb=XLSX.read(await file.arrayBuffer(),{type:"array"});for(const name of wb.SheetNames){rows.push(...XLSX.utils.sheet_to_json(wb.Sheets[name],{header:1,raw:true,defval:""}))}
+ }else if(ext==="pdf"){
+  if(!window.pdfjsLib)await loadScript("https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js");
+  pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+  const pdf=await pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise;
+  for(let p=1;p<=pdf.numPages;p++){const page=await pdf.getPage(p);const content=await page.getTextContent();const lines={};for(const item of content.items){const y=Math.round(item.transform[5]);(lines[y]??=[]).push(item.str)}for(const y of Object.keys(lines).sort((a,b)=>Number(b)-Number(a)))rows.push([lines[y].join(" ")])}
+ }else throw Error("فرمت فایل پشتیبانی نمی‌شود.");
+ const metrics=extractMetrics(rows);
+ return {metrics,rows:rows.length};
+}
+async function handleCodalUpload(file){
+ if(!file||!selectedTicker)return;
+ const status=$("#uploadStatus");status.textContent="در حال خواندن و استخراج اطلاعات از فایل…";
+ try{
+  const result=await readUploadedFile(file);const count=Object.keys(result.metrics).length;
+  if(!count)throw Error("شاخص مالی قابل تشخیصی در فایل پیدا نشد. فایل Excel صورت مالی یا PDF متنی را امتحان کن.");
+  const old=fundamentalsByTicker[selectedTicker]||{};
+  fundamentalsByTicker[selectedTicker]={...old,metrics:{...(old.metrics||{}),...result.metrics},uploadedAt:new Date().toISOString(),sourceFile:file.name,extractionCount:count};
+  localStorage.setItem(LOCAL_KEY,JSON.stringify(fundamentalsByTicker));
+  $("#detailFundamentals").innerHTML=fundamentalHtml(sample.find(x=>x.ticker===selectedTicker));
+  status.textContent=count+" قلم مالی از فایل «"+file.name+"» استخراج و روی همین دستگاه ذخیره شد. لطفاً مقادیر و واحدها را با گزارش اصلی تطبیق بده.";
+  $("#detailScore").textContent=calcFundamental(sample.find(x=>x.ticker===selectedTicker)).score===null?"—":fa(calcFundamental(sample.find(x=>x.ticker===selectedTicker)).score)+" از ۱۰۰";
+ }catch(err){status.textContent="پردازش انجام نشد: "+err.message}
+}
+$("#openCodalBtn").addEventListener("click",()=>{if(!selectedTicker)return;const url="https://www.codal.ir/ReportList.aspx?search&Symbol="+encodeURIComponent(selectedTicker);window.open(url,"_blank","noopener")});
+$("#codalFile").addEventListener("change",e=>{handleCodalUpload(e.target.files?.[0]);e.target.value=""});
+
 render();loadMarket().then(loadFundamentals);
 if("serviceWorker"in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
