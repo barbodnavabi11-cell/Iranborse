@@ -35,7 +35,7 @@ jobs:
             const price = num(c[4]);
             const change = num(c[5]);
             const valueText = c[7] || '';
-            const value = num(valueText);
+            const parsedValue = num(valueText);\n            const value = /میلیارد/.test(valueText) ? parsedValue * 1e9 : /میلیون/.test(valueText) ? parsedValue * 1e6 : parsedValue;
             if (!Number.isFinite(price) || !Number.isFinite(value) || value <= 0) continue;
             items.push({ticker,name:ticker,price,change:Number.isFinite(change)?change:0,sector:c[3]||'',type:c[2],value,valueText});
           }
