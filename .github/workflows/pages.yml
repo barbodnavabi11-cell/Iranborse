@@ -35,7 +35,8 @@ jobs:
             const price = num(c[4]);
             const change = num(c[5]);
             const valueText = c[7] || '';
-            const parsedValue = num(valueText);\n            const value = /میلیارد/.test(valueText) ? parsedValue * 1e9 : /میلیون/.test(valueText) ? parsedValue * 1e6 : parsedValue;
+            const parsedValue = num(valueText);
+          const value = /میلیارد/.test(valueText) ? parsedValue * 1e9 : /میلیون/.test(valueText) ? parsedValue * 1e6 : parsedValue;
             if (!Number.isFinite(price) || !Number.isFinite(value) || value <= 0) continue;
             items.push({ticker,name:ticker,price,change:Number.isFinite(change)?change:0,sector:c[3]||'',type:c[2],value,valueText});
           }
@@ -45,6 +46,56 @@ jobs:
           fs.writeFileSync('market.json',JSON.stringify(output));
           console.log('Prepared top 100 stocks from '+items.length+'; fetchedAt='+fetchedAt);
           NODE
+      - name: Fetch Codal announcements
+        if: env.BRS_API_KEY != ''
+        env:
+          BRS_API_KEY: ${{ secrets.BRS_API_KEY }}
+        run: |
+          python - <<'PY'
+          import json, os, re, time, urllib.parse, urllib.request, urllib.error
+          from pathlib import Path
+          from datetime import datetime, timezone
+          key = os.environ.get("BRS_API_KEY", "").strip()
+          if not key:
+              raise SystemExit(0)
+          base = "https://api.brsapi.ir/Codal/v2/Announcement.php"
+          records = []
+          errors = []
+          for category in (1, 3):
+              params = urllib.parse.urlencode({"key": key, "category": category, "page": 1})
+              req = urllib.request.Request(base + "?" + params, headers={"User-Agent":"IranSmartTrader/1.0"})
+              try:
+                  with urllib.request.urlopen(req, timeout=35) as response:
+                      payload = json.loads(response.read().decode("utf-8-sig"))
+                  if isinstance(payload, list):
+                      batch = payload
+                  elif isinstance(payload, dict):
+                      batch = next((v for v in payload.values() if isinstance(v, list)), [])
+                      if not batch and any(k in payload for k in ("l18","title","link_excel")):
+                          batch = [payload]
+                  else:
+                      batch = []
+                  records.extend(batch)
+              except Exception as exc:
+                  errors.append("category %s: %s" % (category, type(exc).__name__))
+              time.sleep(1)
+          items = {}
+          for r in records:
+              if not isinstance(r, dict):
+                  continue
+              ticker = str(r.get("l18") or r.get("symbol") or "").strip()
+              if not ticker:
+                  continue
+              item = items.setdefault(ticker, {"ticker":ticker,"reports":[],"metrics":{}})
+              item["reports"].append({k:r.get(k) for k in ("title","date_title","date_send","date_publish","link","link_pdf","link_excel") if r.get(k)})
+          out = {"generatedAt":datetime.now(timezone.utc).isoformat(),"source":"BrsApi Codal v2","items":list(items.values()),"announcementCount":len(records),"errors":errors}
+          Path("fundamentals.json").write_text(json.dumps(out,ensure_ascii=False),encoding="utf-8")
+          print("Codal announcements received:",len(records),"tickers:",len(items),"errors:",len(errors))
+          PY
+      - name: Create empty fundamentals file when Codal is not configured
+        if: env.BRS_API_KEY == ''
+        run: |
+          printf '{"generatedAt":null,"source":"BrsApi Codal v2","items":[],"announcementCount":0}' > fundamentals.json
       - name: Configure Pages
         uses: actions/configure-pages@v5
         with:
