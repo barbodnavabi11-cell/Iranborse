@@ -81,6 +81,7 @@ async function loadFundamentals(){
 }
 function showDetail(ticker){
  selectedTicker=ticker;
+ const quickCodal=$("#codalQuickBtn");if(quickCodal)quickCodal.href="https://www.codal.ir/ReportList.aspx?search&Symbol="+encodeURIComponent(ticker);
  const x=sample.find(v=>v.ticker===ticker);if(!x)return;
  $("#detailTitle").textContent=x.ticker+" · "+(x.name||x.ticker);
  $("#detailSector").textContent=(x.sector||"")+(x.type?" · "+x.type:"");
@@ -164,7 +165,7 @@ async function handleCodalUpload(file){
   $("#detailScore").textContent=calcFundamental(sample.find(x=>x.ticker===selectedTicker)).score===null?"—":fa(calcFundamental(sample.find(x=>x.ticker===selectedTicker)).score)+" از ۱۰۰";
  }catch(err){status.textContent="پردازش انجام نشد: "+err.message}
 }
-$("#codalQuickBtn").addEventListener("click",()=>{const ticker=selectedTicker;const url=ticker?"https://www.codal.ir/ReportList.aspx?search&Symbol="+encodeURIComponent(ticker):"https://www.codal.ir/";window.location.href=url;});
+
 $("#openCodalBtn").addEventListener("click",()=>{const ticker=selectedTicker||$("#detailTitle")?.textContent?.split("·")[0]?.trim();if(!ticker){$("#uploadStatus").textContent="اول یک نماد را از فهرست انتخاب کن.";return;}const url="https://www.codal.ir/ReportList.aspx?search&Symbol="+encodeURIComponent(ticker);$("#uploadStatus").textContent="در حال باز کردن جست‌وجوی کدال برای نماد "+ticker+"…";window.location.href=url;});
 $("#codalFile").addEventListener("change",e=>{handleCodalUpload(e.target.files?.[0]);e.target.value=""});
 
