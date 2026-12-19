@@ -26,7 +26,7 @@ jobs:
           const md = fs.readFileSync('/tmp/all.md','utf8');
           const fetchedAt = (md.match(/زمان دریافت از بورس \(UTC\): `([^\`]+)`/) || [])[1] || null;
           const items = [];
-          const num = s => Number(String(s||'').replace(/,/g,'').trim());
+          const num = s => Number.parseFloat(String(s||'').replace(/,/g,'').trim());
           for (const line of md.split(/\r?\n/)) {
             if (!/^\s*\|\s*\[[^\]]+\]\(/.test(line)) continue;
             const c = line.split('|').map(v=>v.trim());
