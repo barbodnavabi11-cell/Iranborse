@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#101827">
+  <meta name="description" content="داشبورد تحلیل و پایش بازار سرمایه ایران">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./style.css">
+  <title>ایران اسمارت تریدر</title>
+</head>
+<body>
+  <header class="topbar">
+    <div><div class="eyebrow">IRAN SMART TRADER</div><h1>ایران اسمارت تریدر</h1></div>
+    <button id="themeBtn" class="icon-btn" aria-label="تغییر پوسته">◐</button>
+  </header>
+  <main>
+    <section class="hero">
+      <div><span class="pill">نسخه آزمایشی</span><h2>نبض بازار، یک‌جا</h2><p>پایش نمادها و مشاهده امتیازهای تحلیلی در یک داشبورد سبک.</p></div>
+      <div class="market-state"><span class="dot"></span><span id="marketState">داده نمونه محلی</span></div>
+    </section>
+    <section class="stats">
+      <article><span>نمادهای فهرست</span><strong id="symbolCount">۰</strong></article>
+      <article><span>بهترین امتیاز</span><strong id="bestScore">—</strong></article>
+      <article><span>آخرین بروزرسانی</span><strong id="updatedAt">—</strong></article>
+    </section>
+    <section class="panel">
+      <div class="section-head"><div><h2>دیده‌بان نمادها</h2><p>جست‌وجو و مرتب‌سازی بر اساس امتیاز</p></div><button id="refreshBtn" class="secondary">بروزرسانی</button></div>
+      <label class="search"><span>⌕</span><input id="searchInput" type="search" placeholder="جست‌وجوی نماد یا نام شرکت"></label>
+      <div class="table-wrap"><table><thead><tr><th>نماد</th><th>قیمت نمونه</th><th>تغییر</th><th>امتیاز</th><th>وضعیت</th></tr></thead><tbody id="symbolsBody"></tbody></table></div>
+      <p class="note" id="dataNote">این اعداد صرفاً داده نمایشی هستند و قیمت یا سیگنال معاملاتی واقعی نیستند.</p>
+    </section>
+    <section class="panel info"><h2>راهنمای استفاده</h2><p>برای نصب، سایت را در Chrome اندروید باز کن و از منوی مرورگر «Install app» یا «افزودن به صفحه اصلی» را انتخاب کن. پس از اولین بارگذاری، پوسته و فایل‌های اصلی برای استفاده آفلاین ذخیره می‌شوند.</p></section>
+  </main>
+  <footer>Iran Smart Trader · ابزار کمکی تحلیل، نه توصیه سرمایه‌گذاری</footer>
+  <script src="./app.js"></script>
+</body>
+</html>
