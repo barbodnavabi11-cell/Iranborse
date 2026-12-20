@@ -1,7 +1,6 @@
 import logging
 import os
 import re
-from dataclasses import dataclass
 from typing import Any
 
 import requests
@@ -93,11 +92,10 @@ def fetch_stock(symbol: str) -> dict:
         low = number(row.get("priceMin")) or close
         high = number(row.get("priceMax")) or close
         if close and close > 0:
-            rows.append({"close": close, "low": low, "high": high})
+            rows.append({"date": str(row.get("dEven", "")), "close": close, "low": low, "high": high})
     if not rows:
         raise ValueError("تاریخچه قیمت برای این نماد دریافت نشد.")
-    rows.sort(key=lambda x: x["close"]) if False else None
-    return {"symbol": instrument.get("lVal18AFC", symbol), "price": rows[-1]["close"], "history": rows}
+    # TSETMC معمولاً تاریخ را به شکل عدد YYYYMMDD می‌دهد؛ مرتب‌سازی زمانی، نه قیمتی.\n    if all(item["date"].isdigit() for item in rows):\n        rows.sort(key=lambda item: item["date"])\n    return {"symbol": instrument.get("lVal18AFC", symbol), "price": rows[-1]["close"], "history": rows}
 
 
 def rsi(closes: list[float], period: int = 14) -> float | None:
